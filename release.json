@@ -1,0 +1,36 @@
+{
+  "miner": "ForgeMiner",
+  "version": "2.1.4",
+  "repo": "getrigeos/ForgeMiner-rigeos-win-release",
+  "coins": [
+    "PROX",
+    "PROXIMA",
+    "QUAN",
+    "QTC",
+    "PEARL",
+    "PRL",
+    "NEB",
+    "NOID",
+    "RVN",
+    "QUAI",
+    "XNA",
+    "XEL",
+    "CFX",
+    "ZANO",
+    "CSD",
+    "BTX",
+    "CYTX",
+    "QBC"
+  ],
+  "upstream": {
+    "repo": "0xHashRaptor/ForgeMiner",
+    "tag": "v2.1.4",
+    "url": "https://github.com/0xHashRaptor/ForgeMiner/releases/download/v2.1.4/ForgeMiner-2.1.4-windows.zip",
+    "sha256": "030db559ac0620f0e193937554fae6859d66a473b9ac9231de1c06d18ac0977c",
+    "exe": "ForgeMiner-2.1.4-windows/forge.exe",
+    "includes": [
+      "ForgeMiner-2.1.4-windows/neb-datasets.bin",
+      "ForgeMiner-2.1.4-windows/README.txt"
+    ]
+  }
+}

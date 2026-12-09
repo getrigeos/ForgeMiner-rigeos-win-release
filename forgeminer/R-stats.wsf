@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<job>
+<script language="JScript" src="vendor/json3.js"/>
+<script language="JScript" src="R-io.js"/>
+<script language="JScript"><![CDATA[
+// R-stats: read live hashrate and shares from ForgeMiner's read-only HTTP API (/summary).
+// Never reports temperatures or fans (RigeOS Win Client reads its own sensors).
+var request = readRequest();
+var state = request.state || {};
+var api = request.api || {};
+
+function isRate(v) {
+    return typeof v === "number" && isFinite(v) && v >= 0;
+}
+
+function isCount(v) {
+    return typeof v === "number" && isFinite(v) && v >= 0 && Math.floor(v) === v;
+}
+
+function isArray(v) {
+    return Object.prototype.toString.call(v) === "[object Array]";
+}
+
+function parseBusNumber(v) {
+    if (isCount(v)) return v;
+    if (typeof v === "string") {
+        var m = /^(?:[0-9a-fA-F]{4}:)?([0-9a-fA-F]{1,2}):[0-9a-fA-F]{2}\.[0-9a-fA-F]$/.exec(v);
+        if (m) return parseInt(m[1], 16);
+        if (/^\d+$/.test(v)) return parseInt(v, 10);
+    }
+    return null;
+}
+
+function readApiStats() {
+    if (!api.host || !api.port) return {};
+
+    var http = new ActiveXObject("WinHttp.WinHttpRequest.5.1");
+    http.Open("GET", "http://" + api.host + ":" + api.port + "/summary", false);
+    http.SetProxy(1);
+    http.Option(6) = false;
+    http.SetTimeouts(500, 500, 500, 1500);
+    http.Send();
+    if (http.Status !== 200) return {};
+
+    var data = JSON.parse(http.ResponseText);
+    if (!data || typeof data !== "object") return {};
+
+    var stats = {};
+    // Handle both H/s (hashrate / total_hashrate / total_hashrate_hs) and kH/s (khs / total_hashrate_khs)
+    if (isRate(data.total_hashrate_khs)) {
+        stats.total_hashrate_khs = data.total_hashrate_khs;
+    } else if (isRate(data.khs)) {
+        stats.total_hashrate_khs = data.khs;
+    } else if (isRate(data.total_hashrate)) {
+        stats.total_hashrate_khs = data.total_hashrate / 1000;
+    } else if (isRate(data.hashrate)) {
+        stats.total_hashrate_khs = data.hashrate / 1000;
+    }
+
+    var shares = (data.shares && typeof data.shares === "object") ? data.shares : {};
+    if (isCount(data.accepted_shares)) stats.accepted_shares = data.accepted_shares;
+    else if (isCount(shares.accepted)) stats.accepted_shares = shares.accepted;
+    else if (isArray(data.ar) && isCount(data.ar[0])) stats.accepted_shares = data.ar[0];
+
+    if (isCount(data.rejected_shares)) stats.rejected_shares = data.rejected_shares;
+    else if (isCount(shares.rejected)) stats.rejected_shares = shares.rejected;
+    else if (isArray(data.ar) && isCount(data.ar[1])) stats.rejected_shares = data.ar[1];
+
+    if (isCount(data.stale_shares)) stats.stale_shares = data.stale_shares;
+    else if (isCount(shares.stale)) stats.stale_shares = shares.stale;
+
+    if (isCount(data.invalid_shares)) stats.invalid_shares = data.invalid_shares;
+    else if (isCount(shares.invalid)) stats.invalid_shares = shares.invalid;
+
+    if (data.pool && typeof data.pool === "object" && typeof data.pool.connected === "boolean") {
+        stats.pool_connected = data.pool.connected;
+    } else if (typeof data.pool_connected === "boolean") {
+        stats.pool_connected = data.pool_connected;
+    } else if (typeof data.connected === "boolean") {
+        stats.pool_connected = data.connected;
+    }
+
+    if (typeof data.version === "string" && data.version.length > 0) {
+        stats.version = data.version;
+    } else if (typeof data.ver === "string" && data.ver.length > 0) {
+        stats.version = data.ver;
+    }
+
+    if (typeof data.algorithm === "string" && data.algorithm.length > 0) {
+        stats.algorithm = data.algorithm;
+    } else if (typeof data.algo === "string" && data.algo.length > 0) {
+        stats.algorithm = data.algo;
+    } else if (state.algorithm) {
+        stats.algorithm = state.algorithm;
+    }
+
+    var gpus = isArray(data.gpus) ? data.gpus : (isArray(data.devices) ? data.devices : []);
+    if (gpus.length > 0) {
+        var devices = [];
+        for (var i = 0; i < gpus.length; i++) {
+            var g = gpus[i];
+            if (!g || typeof g !== "object") continue;
+            var dev = {index: isCount(g.id) ? g.id : (isCount(g.index) ? g.index : i)};
+            if (typeof g.pci_bus_id === "string" && g.pci_bus_id.length > 0) {
+                dev.pci_bus_id = g.pci_bus_id;
+            }
+            var busNum = parseBusNumber(g.bus_id !== undefined ? g.bus_id : g.bus);
+            if (busNum !== null) dev.bus_number = busNum;
+            if (isRate(g.hashrate_khs)) dev.hashrate_khs = g.hashrate_khs;
+            else if (isRate(g.hashrate)) dev.hashrate_khs = g.hashrate / 1000;
+            if (isCount(g.accepted_shares)) dev.accepted_shares = g.accepted_shares;
+            else if (isCount(g.accepted)) dev.accepted_shares = g.accepted;
+            if (isCount(g.rejected_shares)) dev.rejected_shares = g.rejected_shares;
+            else if (isCount(g.rejected)) dev.rejected_shares = g.rejected;
+            if (isCount(g.invalid_shares)) dev.invalid_shares = g.invalid_shares;
+            devices.push(dev);
+        }
+        if (devices.length > 0) stats.devices = devices;
+    }
+
+    return stats;
+}
+
+var result = {};
+try {
+    result = readApiStats();
+} catch (e) {
+    result = {};
+}
+reply(result);
+]]></script>
+</job>
