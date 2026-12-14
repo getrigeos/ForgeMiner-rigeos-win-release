@@ -8,8 +8,8 @@
 // supplies a core flag (algorithm, pool, wallet, worker, password, gpu),
 // this script avoids emitting a duplicate so future miner flags keep working.
 /*
-   业务参数以飞行表为准：每组参数与 runtime.json 的 business_args 一一对应，
-   额外参数里写了该组任一参数（精确名或 名=值），本组就不再生成；额外参数原样、按原顺序追加在最后。
+   业务参数以飞行表为准：每组参数与 runtime.json 的 business_args 一一对应,
+   额外参数里写了该组任一参数（精确名或 名=值），本组就不再生成；额外参数原样、按原顺序追加在最后.
 */
 var request = readRequest();
 var flight = request.flight || {};
@@ -63,11 +63,11 @@ var useWallet = login || account;
 var useWorker = worker;
 if (flight.worker_in_login === true || flight.worker_in_login === false) {
     /*
-       新客户端（有 worker_in_login）：ForgeMiner 必须分开发 --wallet 与 --worker。
-       true  -> 模板里写了 worker，login = account.worker，发 --wallet account --worker worker；
-       false -> login 就是 account，发 --wallet account，worker 非空才发 --worker。
-       钱包自带 worker（含 . 或 /）时新客户端已把 worker 置空，这里不再按点号猜。
-       account 为空（异常请求）时退回 login。
+       新客户端（有 worker_in_login）：ForgeMiner 必须分开发 --wallet 与 --worker.
+       true  -> 模板里写了 worker，login = account.worker，发 --wallet account --worker worker;
+       false -> login 就是 account，发 --wallet account，worker 非空才发 --worker.
+       钱包自带 worker（含 . 或 /）时新客户端已把 worker 置空，这里不再按点号猜.
+       account 为空（异常请求）时退回 login.
     */
     useWallet = account || login;
     useWorker = worker;
