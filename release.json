@@ -1,6 +1,6 @@
 {
   "miner": "ForgeMiner",
-  "version": "2.1.4",
+  "version": "2.1.4-r1",
   "repo": "getrigeos/ForgeMiner-rigeos-win-release",
   "coins": [
     "PROX",

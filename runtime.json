@@ -46,6 +46,7 @@
   "failover": "native",
   "reserved_prefixes": [
     "--api",
+    "--api-",
     "--cclk",
     "--coff",
     "--mclk",
@@ -63,5 +64,61 @@
     "--cmp-",
     "--help",
     "--version"
-  ]
+  ],
+  "reserved_args": {
+    "client": [
+      "--api",
+      "--api-*"
+    ],
+    "overclock": [
+      "--cclk",
+      "--coff",
+      "--mclk",
+      "--moff",
+      "--plimit",
+      "--vddoff",
+      "--vo",
+      "--vddc",
+      "--vcore",
+      "--fan",
+      "--oc-*",
+      "--temp-*",
+      "--mem-temp-*",
+      "--voltage-*",
+      "--cmp-*"
+    ],
+    "info": [
+      "--help",
+      "--version"
+    ]
+  },
+  "business_args": {
+    "algorithm": [
+      "--algorithm",
+      "--algo",
+      "-a"
+    ],
+    "pools": [
+      "--pool",
+      "-o"
+    ],
+    "login": [
+      "--wallet",
+      "-w",
+      "-u"
+    ],
+    "worker": [
+      "--worker"
+    ],
+    "password": [
+      "--password",
+      "--pass",
+      "-p"
+    ],
+    "devices": [
+      "--gpu",
+      "--devices",
+      "-d"
+    ]
+  }
 }
